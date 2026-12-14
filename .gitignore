@@ -1,0 +1,14 @@
+# Claves de API
+.env
+
+# Entorno virtual
+.venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Memoria del agente (se crea al ejecutarlo)
+*.db
+*.db-shm
+*.db-wal

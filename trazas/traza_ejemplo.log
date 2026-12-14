@@ -1,0 +1,69 @@
+Modelo: gpt-4o-mini | recursion_limit: 10 | 2026-12-13 21:27
+
+=== Ejemplo de la consigna: recuerda el contexto con el mismo thread_id ===
+thread_id: memoria-20261213212708
+
+Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+→ buscar_pedidos devuelve: {"cliente_id": 102, "pedidos": 3, "total": 14500, "ultimo_pedido_id": 5009}
+Respuesta: El cliente 102 tuvo 3 pedidos y el total gastado fue de $14.500.
+(llamadas a herramientas: 1)
+
+Usuario: "¿Y el último?"
+→ El agente decide usar la herramienta: obtener_detalle_pedido(pedido_id=5009)
+→ obtener_detalle_pedido devuelve: {"id": 5009, "cliente_id": 102, "fecha": "2026-11-21", "estado": "en camino", "items": [{"producto": "Auriculares", "cantidad": 1, "precio_unitario": 6000}, {"producto": "Cable USB-C", "cantidad": 2, "precio_unitario": 500}], "total": 7000}
+Respuesta: El último pedido del cliente 102 fue el 21 de noviembre de 2026. Está en estado "en camino" y tuvo un total de $7.000. Incluía:
+
+- 1 Auriculares a $6.000
+- 2 Cable USB-C a $500 cada uno
+(llamadas a herramientas: 1)
+
+=== Razonamiento multi-paso: encadena varias herramientas ===
+thread_id: multi-paso-20261213212708
+
+Usuario: "¿Quién gastó más en total, Lucía Fernández o Martín Gómez? ¿Y qué compró esa persona en su último pedido?"
+→ El agente decide usar la herramienta: buscar_clientes(nombre='Lucía Fernández')
+→ El agente decide usar la herramienta: buscar_clientes(nombre='Martín Gómez')
+→ buscar_clientes devuelve: {"coincidencias": 1, "clientes": [{"id": 102, "nombre": "Lucía Fernández", "ciudad": "Rosario"}]}
+→ buscar_clientes devuelve: {"coincidencias": 1, "clientes": [{"id": 104, "nombre": "Martín Gómez", "ciudad": "Córdoba"}]}
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=104)
+→ buscar_pedidos devuelve: {"cliente_id": 102, "pedidos": 3, "total": 14500, "ultimo_pedido_id": 5009}
+→ buscar_pedidos devuelve: {"cliente_id": 104, "pedidos": 2, "total": 60000, "ultimo_pedido_id": 5007}
+→ El agente decide usar la herramienta: obtener_detalle_pedido(pedido_id=5007)
+→ obtener_detalle_pedido devuelve: {"id": 5007, "cliente_id": 104, "fecha": "2026-11-05", "estado": "entregado", "items": [{"producto": "Soporte para monitor", "cantidad": 1, "precio_unitario": 8000}], "total": 8000}
+Respuesta: Martín Gómez gastó más en total, con $60.000, mientras que Lucía Fernández gastó $14.500. 
+
+En su último pedido, Martín compró un soporte para monitor por $8.000.
+(llamadas a herramientas: 5)
+
+=== Ciclo de retorno: la herramienta falla y el agente reintenta ===
+thread_id: reintento-20261213212708
+
+Usuario: "¿Cuántos pedidos tuvo el cliente 107?"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=107)
+→ buscar_pedidos falla: Error: La base de datos no respondió a tiempo (timeout). Es un error temporal: se puede repetir la misma consulta.
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=107)
+→ buscar_pedidos devuelve: {"cliente_id": 107, "pedidos": 2, "total": 37000, "ultimo_pedido_id": 5008}
+Respuesta: El cliente 107 tuvo un total de 2 pedidos y gastó $37.000.
+(llamadas a herramientas: 2)
+
+=== Ciclo de retorno: la información es ambigua y el agente pide aclaraciones ===
+thread_id: aclaracion-20261213212708
+
+Usuario: "¿Cuánto gastó Gómez en total?"
+→ El agente decide usar la herramienta: buscar_clientes(nombre='Gómez')
+→ buscar_clientes devuelve: {"coincidencias": 2, "clientes": [{"id": 104, "nombre": "Martín Gómez", "ciudad": "Córdoba"}, {"id": 105, "nombre": "Carla Gómez", "ciudad": "Mendoza"}]}
+Respuesta: Se encontraron dos clientes con el apellido Gómez:
+
+1. Martín Gómez, de Córdoba.
+2. Carla Gómez, de Mendoza.
+
+¿Podrías especificar a cuál de ellos te refieres?
+(llamadas a herramientas: 1)
+
+Usuario: "Me refiero a Carla"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=105)
+→ buscar_pedidos devuelve: {"cliente_id": 105, "pedidos": 1, "total": 9500, "ultimo_pedido_id": 5003}
+Respuesta: Carla Gómez ha realizado 1 pedido y gastó un total de $9.500.
+(llamadas a herramientas: 1)

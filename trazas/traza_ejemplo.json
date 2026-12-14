@@ -1,0 +1,317 @@
+{
+  "modelo": "gpt-4o-mini",
+  "recursion_limit": 10,
+  "fecha": "2026-12-13T21:27:08",
+  "sesiones": [
+    {
+      "thread_id": "memoria-20261213212708",
+      "descripcion": "Ejemplo de la consigna: recuerda el contexto con el mismo thread_id",
+      "turnos": [
+        {
+          "usuario": "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?",
+          "llamadas_a_herramientas": 1,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 102
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 102,
+                "pedidos": 3,
+                "total": 14500,
+                "ultimo_pedido_id": 5009
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "El cliente 102 tuvo 3 pedidos y el total gastado fue de $14.500.",
+              "herramienta": null
+            }
+          ]
+        },
+        {
+          "usuario": "¿Y el último?",
+          "llamadas_a_herramientas": 1,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "pedido_id": 5009
+              },
+              "herramienta": "obtener_detalle_pedido"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "id": 5009,
+                "cliente_id": 102,
+                "fecha": "2026-11-21",
+                "estado": "en camino",
+                "items": [
+                  {
+                    "producto": "Auriculares",
+                    "cantidad": 1,
+                    "precio_unitario": 6000
+                  },
+                  {
+                    "producto": "Cable USB-C",
+                    "cantidad": 2,
+                    "precio_unitario": 500
+                  }
+                ],
+                "total": 7000
+              },
+              "herramienta": "obtener_detalle_pedido"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "El último pedido del cliente 102 fue el 21 de noviembre de 2026. Está en estado \"en camino\" y tuvo un total de $7.000. Incluía:\n\n- 1 Auriculares a $6.000\n- 2 Cable USB-C a $500 cada uno",
+              "herramienta": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "thread_id": "multi-paso-20261213212708",
+      "descripcion": "Razonamiento multi-paso: encadena varias herramientas",
+      "turnos": [
+        {
+          "usuario": "¿Quién gastó más en total, Lucía Fernández o Martín Gómez? ¿Y qué compró esa persona en su último pedido?",
+          "llamadas_a_herramientas": 5,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "nombre": "Lucía Fernández"
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "nombre": "Martín Gómez"
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "coincidencias": 1,
+                "clientes": [
+                  {
+                    "id": 102,
+                    "nombre": "Lucía Fernández",
+                    "ciudad": "Rosario"
+                  }
+                ]
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "coincidencias": 1,
+                "clientes": [
+                  {
+                    "id": 104,
+                    "nombre": "Martín Gómez",
+                    "ciudad": "Córdoba"
+                  }
+                ]
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 102
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 104
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 102,
+                "pedidos": 3,
+                "total": 14500,
+                "ultimo_pedido_id": 5009
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 104,
+                "pedidos": 2,
+                "total": 60000,
+                "ultimo_pedido_id": 5007
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "pedido_id": 5007
+              },
+              "herramienta": "obtener_detalle_pedido"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "id": 5007,
+                "cliente_id": 104,
+                "fecha": "2026-11-05",
+                "estado": "entregado",
+                "items": [
+                  {
+                    "producto": "Soporte para monitor",
+                    "cantidad": 1,
+                    "precio_unitario": 8000
+                  }
+                ],
+                "total": 8000
+              },
+              "herramienta": "obtener_detalle_pedido"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "Martín Gómez gastó más en total, con $60.000, mientras que Lucía Fernández gastó $14.500. \n\nEn su último pedido, Martín compró un soporte para monitor por $8.000.",
+              "herramienta": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "thread_id": "reintento-20261213212708",
+      "descripcion": "Ciclo de retorno: la herramienta falla y el agente reintenta",
+      "turnos": [
+        {
+          "usuario": "¿Cuántos pedidos tuvo el cliente 107?",
+          "llamadas_a_herramientas": 2,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 107
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "error",
+              "contenido": "Error: La base de datos no respondió a tiempo (timeout). Es un error temporal: se puede repetir la misma consulta.",
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 107
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 107,
+                "pedidos": 2,
+                "total": 37000,
+                "ultimo_pedido_id": 5008
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "El cliente 107 tuvo un total de 2 pedidos y gastó $37.000.",
+              "herramienta": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "thread_id": "aclaracion-20261213212708",
+      "descripcion": "Ciclo de retorno: la información es ambigua y el agente pide aclaraciones",
+      "turnos": [
+        {
+          "usuario": "¿Cuánto gastó Gómez en total?",
+          "llamadas_a_herramientas": 1,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "nombre": "Gómez"
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "coincidencias": 2,
+                "clientes": [
+                  {
+                    "id": 104,
+                    "nombre": "Martín Gómez",
+                    "ciudad": "Córdoba"
+                  },
+                  {
+                    "id": 105,
+                    "nombre": "Carla Gómez",
+                    "ciudad": "Mendoza"
+                  }
+                ]
+              },
+              "herramienta": "buscar_clientes"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "Se encontraron dos clientes con el apellido Gómez:\n\n1. Martín Gómez, de Córdoba.\n2. Carla Gómez, de Mendoza.\n\n¿Podrías especificar a cuál de ellos te refieres?",
+              "herramienta": null
+            }
+          ]
+        },
+        {
+          "usuario": "Me refiero a Carla",
+          "llamadas_a_herramientas": 1,
+          "pasos": [
+            {
+              "tipo": "llamada",
+              "contenido": {
+                "cliente_id": 105
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "observacion",
+              "contenido": {
+                "cliente_id": 105,
+                "pedidos": 1,
+                "total": 9500,
+                "ultimo_pedido_id": 5003
+              },
+              "herramienta": "buscar_pedidos"
+            },
+            {
+              "tipo": "respuesta",
+              "contenido": "Carla Gómez ha realizado 1 pedido y gastó un total de $9.500.",
+              "herramienta": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
